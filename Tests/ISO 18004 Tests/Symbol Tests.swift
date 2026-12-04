@@ -25,7 +25,7 @@ extension `ISO.18004.Symbol Tests`.Test.Unit {
     func `capacities match the standard's table for versions 1 and 40`() throws {
         let one = try #require(ISO.`18004`.Version(1))
         let forty = try #require(ISO.`18004`.Version(40))
-        let expected: [(ISO.`18004`.Correction.Level, [Int], [Int])] = [
+        let expected: [(ISO.`18004`.Correction.Level, [Cardinal], [Cardinal])] = [
             (.low, [41, 25, 17], [7089, 4296, 2953]),
             (.medium, [34, 20, 14], [5596, 3391, 2331]),
             (.quartile, [27, 16, 11], [3993, 2420, 1663]),

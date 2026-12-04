@@ -15,7 +15,7 @@ extension ISO.`18004` {
         ) {
             let mode = mode ?? ISO.`18004`.Mode(data)
             guard mode.holds(data),
-                let smallest = ISO.`18004`.Version.all.first(where: { $0.capacity(mode, level) >= data.count })
+                let smallest = ISO.`18004`.Version.all.first(where: { $0.characters(mode, level) >= data.count })
             else { return nil }
             let version = version ?? smallest
             guard version >= smallest else { return nil }
