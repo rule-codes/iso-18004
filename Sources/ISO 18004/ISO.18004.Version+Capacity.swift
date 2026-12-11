@@ -19,7 +19,6 @@ extension ISO.`18004`.Version {
         mode.characters(data(level) * 8 - 4 - mode.count(self))
     }
 
-    /// The most characters of `mode` a symbol of this version holds at `level`.
     public func capacity(_ mode: ISO.`18004`.Mode, _ level: ISO.`18004`.Correction.Level) -> Cardinal {
         Cardinal(UInt(characters(mode, level)))
     }
