@@ -61,6 +61,55 @@ extension `ISO.18004.Symbol Tests`.Test.Unit {
         let read = bits.enumerated().reduce(0) { $0 | ($1.element ? 1 << $1.offset : 0) } ^ 0x5412
         #expect(read >> 10 == 0b01_100)
     }
+    @Test
+    func `every version from 1 to 40 makes a model 2 symbol at all four levels`() throws {
+        #expect(ISO.`18004`.Version.all.map(\.number) == Array(1...40))
+        #expect(ISO.`18004`.Correction.Level.allCases == [.low, .medium, .quartile, .high])
+        let mask = try #require(ISO.`18004`.Mask(0))
+        for version in ISO.`18004`.Version.all {
+            for level in ISO.`18004`.Correction.Level.allCases {
+                let symbol = ISO.`18004`.Symbol([], level: level, version: version, mask: mask)
+                #expect(symbol?.size == version.number * 4 + 17)
+            }
+        }
+    }
+
+    @Test
+    func `a symbol holds its data in one mode of numeric, alphanumeric or byte`() {
+        #expect(ISO.`18004`.Mode.allCases == [.numeric, .alphanumeric, .byte])
+        for mode in ISO.`18004`.Mode.allCases {
+            #expect(ISO.`18004`.Symbol(Array("0123".utf8), level: .medium, mode: mode)?.mode == mode)
+        }
+    }
+
+    @Test
+    func `all eight mask patterns are provided`() {
+        #expect(ISO.`18004`.Mask.all.map(\.reference) == Array(0...7))
+        for mask in ISO.`18004`.Mask.all {
+            #expect(ISO.`18004`.Symbol(Array("example.org".utf8), level: .medium, mask: mask)?.mask == mask)
+        }
+    }
+
+    @Test
+    func `without a mask a symbol takes the lowest penalty, ties going to the lower reference`() throws {
+        for text in ["example.org", "01234567", "HELLO WORLD"] {
+            let data = Array(text.utf8)
+            let chosen = try #require(ISO.`18004`.Symbol(data, level: .medium))
+            let penalties = try ISO.`18004`.Mask.all.map { mask in
+                let symbol = try #require(ISO.`18004`.Symbol(data, level: .medium, mask: mask))
+                return ISO.`18004`.Symbol.penalty(symbol.modules.flatMap { $0 }, size: symbol.size)
+            }
+            let lowest = try #require(penalties.min())
+            #expect(chosen.mask.reference == penalties.firstIndex(of: lowest))
+        }
+    }
+
+    @Test
+    func `byte mode writes the bytes as given`() throws {
+        let version = try #require(ISO.`18004`.Version(1))
+        let data = ISO.`18004`.Symbol.codewords([0xC3, 0xA9], mode: .byte, level: .low, version: version)
+        #expect(Array(data.prefix(4)) == [0x40, 0x2C, 0x3A, 0x90])
+    }
 }
 
 extension `ISO.18004.Symbol Tests`.Test.`Edge Case` {
