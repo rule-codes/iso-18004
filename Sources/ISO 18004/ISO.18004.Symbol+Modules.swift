@@ -123,18 +123,22 @@ extension ISO.`18004`.Symbol {
         return result
     }
 
+    static let finders: [[Bool]] = [
+        [true, false, true, true, true, false, true, false, false, false, false],
+        [false, false, false, false, true, false, true, true, true, false, true],
+    ]
+
     static func penalty(_ modules: [Bool], size: Int) -> Int {
         var result = 0
-        let finder: [[Bool]] = [
-            [true, false, true, true, true, false, true, false, false, false, false],
-            [false, false, false, false, true, false, true, true, true, false, true],
-        ]
-        for transposed in [false, true] {
+        for pass in (0..<2) {
+            let transposed = pass == 1
             for line in (0..<size) {
-                let cells = (0..<size).map { transposed ? modules[$0 * size + line] : modules[line * size + $0] }
+                func cell(_ index: Int) -> Bool {
+                    transposed ? modules[index * size + line] : modules[line * size + index]
+                }
                 var run = 1
                 for index in (1..<size) {
-                    if cells[index] == cells[index - 1] {
+                    if cell(index) == cell(index - 1) {
                         run += 1
                         if run == 5 { result += 3 } else if run > 5 { result += 1 }
                     } else {
@@ -143,8 +147,9 @@ extension ISO.`18004`.Symbol {
                 }
                 if size >= 11 {
                     for start in (0...(size - 11)) {
-                        guard finder.contains(Array(cells[start..<start + 11])) else { continue }
-                        result += 40
+                        for finder in finders where (0..<11).allSatisfy({ cell(start + $0) == finder[$0] }) {
+                            result += 40
+                        }
                     }
                 }
             }

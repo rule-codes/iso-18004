@@ -7,6 +7,7 @@ extension ISO.`18004`.Symbol {
     ) -> [UInt8] {
         let capacity = version.data(level) * 8
         var bits: [Bool] = []
+        bits.reserveCapacity(capacity)
         func append(_ value: Int, _ count: Int) {
             for shift in stride(from: count - 1, through: 0, by: -1) {
                 bits.append((value >> shift) & 1 == 1)
