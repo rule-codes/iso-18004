@@ -10,14 +10,6 @@ extension ISO.`18004` {
 }
 
 extension ISO.`18004`.Mask {
-    @_disfavoredOverload
-    @available(*, deprecated, message: "rewrite: Mask.init(Ordinal(UInt(exactly: $0) ?? .max))")
-    public init?<Reference: BinaryInteger>(_ reference: Reference) {
-        self.init(Ordinal(UInt(exactly: reference) ?? .max))
-    }
-}
-
-extension ISO.`18004`.Mask {
     public static let all: [Self] = (UInt(0)...7).compactMap { Self(Ordinal($0)) }
 
     func inverts(row i: Int, column j: Int) -> Bool {

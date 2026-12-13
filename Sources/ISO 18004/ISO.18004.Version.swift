@@ -10,14 +10,6 @@ extension ISO.`18004` {
 }
 
 extension ISO.`18004`.Version {
-    @_disfavoredOverload
-    @available(*, deprecated, message: "rewrite: Version.init(Cardinal(UInt(exactly: $0) ?? .max))")
-    public init?<Number: BinaryInteger>(_ number: Number) {
-        self.init(Cardinal(UInt(exactly: number) ?? .max))
-    }
-}
-
-extension ISO.`18004`.Version {
     public static func < (lhs: Self, rhs: Self) -> Bool { lhs.number < rhs.number }
 }
 
