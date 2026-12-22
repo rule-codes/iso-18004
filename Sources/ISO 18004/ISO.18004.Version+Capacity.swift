@@ -22,10 +22,4 @@ extension ISO.`18004`.Version {
     public func capacity(_ mode: ISO.`18004`.Mode, _ level: ISO.`18004`.Correction.Level) -> Cardinal {
         Cardinal(UInt(characters(mode, level)))
     }
-
-    @_disfavoredOverload
-    @available(*, deprecated, message: "capacity(_:_:) returns a Cardinal; where an Int is needed, convert it with Int(exactly:)")
-    public func capacity(_ mode: ISO.`18004`.Mode, _ level: ISO.`18004`.Correction.Level) -> Int {
-        characters(mode, level)
-    }
 }

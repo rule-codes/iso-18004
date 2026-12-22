@@ -53,6 +53,12 @@ extension `ISO.18004.Symbol Tests`.Test.Unit {
     }
 
     @Test
+    func `the extent adds a quiet zone of four modules on every side`() throws {
+        let symbol = try #require(ISO.`18004`.Symbol(Array("example.org".utf8), level: .medium))
+        #expect(symbol.extent == 29)
+    }
+
+    @Test
     func `the format information names the level and the mask`() throws {
         let symbol = try #require(ISO.`18004`.Symbol(Array("example.org".utf8), level: .low, mask: ISO.`18004`.Mask(4)))
         #expect(symbol.mask.reference == 4)
