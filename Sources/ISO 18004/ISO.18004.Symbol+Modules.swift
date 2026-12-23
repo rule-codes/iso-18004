@@ -1,76 +1,32 @@
 extension ISO.`18004`.Symbol {
-    static func alignments(_ version: ISO.`18004`.Version) -> [Int] {
-        let number = version.number
-        guard number > 1 else { return [] }
-        let count = number / 7 + 2
-        let step = number == 32 ? 26 : (number * 4 + count * 2 + 1) / (count * 2 - 2) * 2
-        var result = [6]
-        var position = version.size - 7
-        var rest: [Int] = []
-        while rest.count < count - 1 {
-            rest.append(position)
-            position -= step
+    static func dark(row: Int, column: Int, version: ISO.`18004`.Version) -> Bool {
+        switch version.role(row: row, column: column) {
+        case .finder: return version.finder(row: row, column: column) != 2
+
+        case .alignment: return version.alignment(row: row, column: column) != 1
+
+        case .timing: return (row + column) % 2 == 0
+
+        case .version:
+            var remainder = version.number
+            for _ in (0..<12) { remainder = (remainder << 1) ^ ((remainder >> 11) * 0x1F25) }
+            let index = min(row, column) * 3 + max(row, column) - (version.size - 11)
+            return ((version.number << 12 | remainder) >> index) & 1 == 1
+
+        case .dark: return true
+
+        case .separator, .format, .data: return false
         }
-        result += rest.reversed()
-        return result
     }
 
     static func drawn(_ codewords: [UInt8], version: ISO.`18004`.Version) -> (dark: [Bool], reserved: [Bool]) {
         let size = version.size
         var dark = [Bool](repeating: false, count: size * size)
         var reserved = [Bool](repeating: false, count: size * size)
-        func set(_ x: Int, _ y: Int, _ value: Bool) {
-            dark[y * size + x] = value
-            reserved[y * size + x] = true
-        }
-        for index in (0..<size) {
-            set(6, index, index % 2 == 0)
-            set(index, 6, index % 2 == 0)
-        }
-        for (centerX, centerY) in [(3, 3), (size - 4, 3), (3, size - 4)] {
-            for dy in (-4...4) {
-                for dx in (-4...4) {
-                    let x = centerX + dx
-                    let y = centerY + dy
-                    guard (0..<size).contains(x), (0..<size).contains(y) else { continue }
-                    let distance = max(abs(dx), abs(dy))
-                    set(x, y, distance != 2 && distance != 4)
-                }
-            }
-        }
-        let positions = alignments(version)
-        let last = positions.indices.last ?? 0
-        for (row, centerY) in positions.enumerated() {
-            for (column, centerX) in positions.enumerated() {
-                if (row == 0 && column == 0) || (row == 0 && column == last) || (row == last && column == 0) { continue }
-                for dy in (-2...2) {
-                    for dx in (-2...2) {
-                        set(centerX + dx, centerY + dy, max(abs(dx), abs(dy)) != 1)
-                    }
-                }
-            }
-        }
-        for index in (0..<9) {
-            if index != 6 {
-                set(8, index, false)
-                set(index, 8, false)
-            }
-        }
-        for index in (0..<8) {
-            set(size - 1 - index, 8, false)
-            set(8, size - 1 - index, false)
-        }
-        set(8, size - 8, true)
-        if version.number >= 7 {
-            var remainder = version.number
-            for _ in (0..<12) { remainder = (remainder << 1) ^ ((remainder >> 11) * 0x1F25) }
-            let bits = version.number << 12 | remainder
-            for index in (0..<18) {
-                let bit = (bits >> index) & 1 == 1
-                let a = size - 11 + index % 3
-                let b = index / 3
-                set(a, b, bit)
-                set(b, a, bit)
+        for row in (0..<size) {
+            for column in (0..<size) {
+                dark[row * size + column] = Self.dark(row: row, column: column, version: version)
+                reserved[row * size + column] = version.role(row: row, column: column) != .data
             }
         }
         var index = 0

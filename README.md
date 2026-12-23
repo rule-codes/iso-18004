@@ -33,4 +33,5 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `ISO.18004.Mask` (struct)
 - `ISO.18004.Mode` (enum)
 - `ISO.18004.Symbol` (struct)
+- `ISO.18004.Symbol.Role` (enum)
 - `ISO.18004.Version` (struct)
