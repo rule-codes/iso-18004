@@ -17,7 +17,7 @@ extension ISO.`18004`.Correction.Level {
         }
     }
 
-    var correction: [Int] {
+    var correction: [UInt8] {
         switch self {
         case .low:
             [
@@ -45,7 +45,7 @@ extension ISO.`18004`.Correction.Level {
         }
     }
 
-    var blocks: [Int] {
+    var blocks: [UInt8] {
         switch self {
         case .low:
             [

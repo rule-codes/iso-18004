@@ -1,6 +1,8 @@
 extension ISO.`18004`.Version {
     public func role(row: Ordinal, column: Ordinal) -> ISO.`18004`.Symbol.Role? {
-        guard let row = Int(exactly: row), let column = Int(exactly: column), max(row, column) < size else { return nil }
+        guard let row = Int(exactly: row), let column = Int(exactly: column),
+            (0..<size).contains(row), (0..<size).contains(column)
+        else { return nil }
         return role(row: row, column: column)
     }
 
@@ -11,7 +13,7 @@ extension ISO.`18004`.Version {
         if (row, column) == (size - 8, 8) { return .dark }
         let (near, far) = (min(row, column), max(row, column))
         if row == 8 || column == 8, far <= 8 || (near == 8 && far >= size - 8) { return .format }
-        if number >= 7, near < 6, (size - 11..<size - 8).contains(far) { return .version }
+        if number >= 7, near < 6, far >= size - 11, far < size - 8 { return .version }
         return .data
     }
 
@@ -34,9 +36,9 @@ extension ISO.`18004`.Version {
     private func alignment(_ position: Int) -> (center: Int, distance: Int)? {
         guard position > 8 else { return position >= 4 ? (6, abs(position - 6)) : nil }
         let count = number / 7 + 2
-        let step = number == 32 ? 26 : (number * 4 + count * 2 + 1) / (count * 2 - 2) * 2
+        let step = number == 32 ? 26 : (number * 4 + 3) / (count * 2 - 2) * 2 + 2
         let (index, rest) = (size - 5 - position).quotientAndRemainder(dividingBy: step)
-        guard position <= size - 5, index < count - 1, rest <= 4 else { return nil }
+        guard (0..<count - 1).contains(index), (0...4).contains(rest) else { return nil }
         return (size - 7 - index * step, abs(rest - 2))
     }
 }

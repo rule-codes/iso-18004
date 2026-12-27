@@ -25,32 +25,35 @@ extension ISO.`18004` {
                 version: version
             )
             let drawn = Self.drawn(codewords, version: version)
-            let candidates = mask.map { [$0] } ?? ISO.`18004`.Mask.all
-            var chosen = candidates[0]
-            var best: [Bool] = []
-            var lowest = Int.max
-            for candidate in candidates {
-                let masked = Self.masked(drawn.dark, reserved: drawn.reserved, version: version, level: level, mask: candidate)
-                let penalty = Self.penalty(masked, size: version.size)
-                if penalty < lowest {
-                    lowest = penalty
-                    best = masked
-                    chosen = candidate
+            var chosen = mask ?? .first
+            var best = Self.masked(drawn.dark, reserved: drawn.reserved, level: level, mask: chosen)
+            if mask == nil {
+                var lowest = Self.penalty(best)
+                for candidate in ISO.`18004`.Mask.all.dropFirst() {
+                    let masked = Self.masked(drawn.dark, reserved: drawn.reserved, level: level, mask: candidate)
+                    let penalty = Self.penalty(masked)
+                    if penalty < lowest {
+                        lowest = penalty
+                        best = masked
+                        chosen = candidate
+                    }
                 }
             }
             self.version = version
             self.level = level
             self.mode = mode
             self.mask = chosen
-            self.modules = (0..<version.size).map { row in Array(best[row * version.size..<(row + 1) * version.size]) }
+            self.modules = best.rows
         }
     }
 }
 
 extension ISO.`18004`.Symbol {
-    public static let quiet = 4
-
     public var size: Int { version.size }
 
     public var extent: Int { size + 2 * Self.quiet }
+}
+
+extension ISO.`18004`.Symbol {
+    public static var quiet: Int { 4 }
 }

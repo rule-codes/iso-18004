@@ -6,10 +6,14 @@ extension ISO.`18004` {
             guard let reference = Int(exactly: reference), (0...7).contains(reference) else { return nil }
             self.reference = reference
         }
+
+        private init() { reference = 0 }
     }
 }
 
 extension ISO.`18004`.Mask {
+    static let first = Self()
+
     public static let all: [Self] = (UInt(0)...7).compactMap { Self(Ordinal($0)) }
 
     func inverts(row i: Int, column j: Int) -> Bool {

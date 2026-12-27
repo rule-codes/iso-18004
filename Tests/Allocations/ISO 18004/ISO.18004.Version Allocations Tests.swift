@@ -11,6 +11,9 @@
             Self.record("ISO.`18004`.Version.size", expected: 0) {
                 Benchmark.consume(large.size)
             }
+            Self.record("ISO.`18004`.Version.number", expected: 0) {
+                Benchmark.consume(large.number)
+            }
             Self.record("ISO.`18004`.Version.capacity(_:_:)", expected: 0) {
                 Benchmark.consume(large.capacity(.byte, .medium) as Cardinal)
             }

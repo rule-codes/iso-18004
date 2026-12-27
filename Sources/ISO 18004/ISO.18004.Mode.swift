@@ -15,7 +15,7 @@ extension ISO.`18004`.Mode {
 
     public func holds(_ data: [UInt8]) -> Bool {
         switch self {
-        case .numeric: data.allSatisfy { (UInt8(ascii: "0")...UInt8(ascii: "9")).contains($0) }
+        case .numeric: data.allSatisfy { (0x30...0x39).contains($0) }
 
         case .alphanumeric: data.allSatisfy { Self.alphanumerics.contains($0) }
 
@@ -31,14 +31,16 @@ extension ISO.`18004`.Mode {
         }
     }
 
-    func count(_ version: ISO.`18004`.Version) -> Int {
-        let range = version.number < 10 ? 0 : version.number < 27 ? 1 : 2
-        switch self {
-        case .numeric: return [10, 12, 14][range]
-
-        case .alphanumeric: return [9, 11, 13][range]
-
-        case .byte: return [8, 16, 16][range]
+    func count(_ version: ISO.`18004`.Version) -> UInt8 {
+        switch (self, version.number) {
+        case (.numeric, ..<10): 10
+        case (.numeric, ..<27): 12
+        case (.numeric, _): 14
+        case (.alphanumeric, ..<10): 9
+        case (.alphanumeric, ..<27): 11
+        case (.alphanumeric, _): 13
+        case (.byte, ..<10): 8
+        case (.byte, _): 16
         }
     }
 
@@ -50,23 +52,25 @@ extension ISO.`18004`.Mode {
         }
     }
 
-    func groups(_ data: [UInt8]) -> [(value: Int, width: Int)] {
+    func write(_ data: [UInt8], to stream: inout ISO.`18004`.Symbol.Stream) {
         switch self {
         case .numeric:
-            return stride(from: 0, to: data.count, by: 3).map { start in
-                let digits = data[start..<min(start + 3, data.count)]
-                let value = digits.reduce(0) { $0 * 10 + Int($1 - UInt8(ascii: "0")) }
-                return (value, [0, 4, 7, 10][digits.count])
+            var digits = data.lazy.map { $0 & 0x0F }.makeIterator()
+            while let first = digits.next() {
+                guard let second = digits.next() else { return stream.append(Int(first), 4) }
+                guard let third = digits.next() else { return stream.append(Int(first) * 10 + Int(second), 7) }
+                stream.append(Int(first) * 100 + Int(second) * 10 + Int(third), 10)
             }
 
         case .alphanumeric:
-            let values = data.compactMap { Self.alphanumerics.firstIndex(of: $0) }
-            return stride(from: 0, to: values.count, by: 2).map { start in
-                start + 1 < values.count ? (values[start] * 45 + values[start + 1], 11) : (values[start], 6)
+            var values = data.lazy.compactMap { Self.alphanumerics.firstIndex(of: $0) }.map { UInt8(truncatingIfNeeded: $0) }.makeIterator()
+            while let first = values.next() {
+                guard let second = values.next() else { return stream.append(Int(first), 6) }
+                stream.append(Int(first) * 45 + Int(second), 11)
             }
 
         case .byte:
-            return data.map { (Int($0), 8) }
+            for byte in data { stream.append(Int(byte), 8) }
         }
     }
 }
