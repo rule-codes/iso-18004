@@ -18,6 +18,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/iso", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-9923", branch: "main"),
     ],
     targets: [
         .target(
@@ -31,7 +32,8 @@ let package = Package(
         .testTarget(
             name: "ISO 18004 Tests",
             dependencies: [
-                .target(name: "ISO 18004")
+                .target(name: "ISO 18004"),
+                .product(name: "IETF RFC 9923", package: "ietf-rfc-9923"),
             ]
         ),
     ],

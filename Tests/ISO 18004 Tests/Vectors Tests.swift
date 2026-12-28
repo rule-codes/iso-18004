@@ -1,3 +1,4 @@
+import IETF_RFC_9923
 import Testing
 
 @testable import ISO_18004
@@ -56,11 +57,11 @@ extension `ISO.18004.Vectors Tests` {
     }
 
     static func digest(_ modules: [[Bool]]) -> UInt64 {
-        var result: UInt64 = 0xCBF2_9CE4_8422_2325
+        var hasher = IETF.RFC.`9923`.`FNV-1a`<UInt64>()
         for row in modules {
-            for dark in row { result = (result ^ (dark ? 1 : 0)) &* 0x100_0000_01B3 }
+            for dark in row { hasher.update(with: dark ? 1 : 0) }
         }
-        return result
+        return hasher.value
     }
 
     static func scored(_ symbol: ISO.`18004`.Symbol, _ data: [UInt8]) -> ISO.`18004`.Mask? {
