@@ -1,5 +1,7 @@
 # iso-18004
 
+An independent implementation of ISO 18004. Not affiliated with, endorsed by or certified by ISO.
+
 Use this package when you need to make a QR Code symbol (ISO/IEC 18004:2015) from bytes: ISO.18004.Symbol(data, level:) returns the grid of dark and light modules, or nil when no symbol holds the data.
 
 Class: standard.
@@ -10,6 +12,10 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-codes/iso-18004", branch: "main")`
 - `.product(name: "ISO 18004", package: "iso-18004")`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
 
 ## Products
 
