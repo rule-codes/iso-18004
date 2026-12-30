@@ -29,9 +29,9 @@
   },
   {
     "place": "Sources/ISO 18004/ISO.18004.Symbol+Modules.swift ISO.`18004`.Symbol.penalty comparison",
-    "digest": "6ffb17ae7774c8ec",
+    "digest": "72cc08d29f18af78",
     "claim": "unnoticeable",
     "reason": "The two passes read the same lines, once as rows and once as columns, and add to one sum. The change only swaps which pass comes first, so the penalty of every grid is the same.",
-    "writer": 9986
+    "writer": 11866
   }
 ]
