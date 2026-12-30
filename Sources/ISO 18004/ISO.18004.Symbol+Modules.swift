@@ -87,12 +87,13 @@ extension ISO.`18004`.Symbol {
                 for index in (0..<size) {
                     let isDark = pass == 0 ? grid.isDark(row: line, column: index) : grid.isDark(row: index, column: line)
                     seen = seen << 1 | (isDark ? 1 : 0)
-                    if index >= 5, [0, 0x3F].contains(seen & 0x3F) {
+                    let (six, five, eleven) = (seen & 0x3F, seen & 0x1F, seen & 0x7FF)
+                    if index >= 5, six == 0 || six == 0x3F {
                         result += 1
-                    } else if index >= 4, [0, 0x1F].contains(seen & 0x1F) {
+                    } else if index >= 4, five == 0 || five == 0x1F {
                         result += 3
                     }
-                    if index >= 10, [0b101_1101_0000, 0b000_0101_1101].contains(seen & 0x7FF) { result += 40 }
+                    if index >= 10, eleven == 0b101_1101_0000 || eleven == 0b000_0101_1101 { result += 40 }
                 }
             }
         }
