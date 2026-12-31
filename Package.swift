@@ -15,7 +15,7 @@ let package = Package(
         .library(name: "ISO 18004", targets: ["ISO 18004"])
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/iso", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-publications", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-9923", branch: "main"),
@@ -24,7 +24,7 @@ let package = Package(
         .target(
             name: "ISO 18004",
             dependencies: [
-                .product(name: "ISO", package: "iso"),
+                .product(name: "ISO", package: "iso-publications"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Ordinal", package: "ordinal"),
             ]
