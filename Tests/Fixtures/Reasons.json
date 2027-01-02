@@ -1,26 +1,5 @@
 [
   {
-    "place": "Sources/ISO 18004/ISO.18004.Symbol.Grid.swift isDark index",
-    "digest": "187f96a3e55e7be2-60b6607445e662b2",
-    "claim": "safe",
-    "reason": "modules holds version.size * version.size values from init(_:) on, and only set(row:column:_:) writes one, without changing the count. Every caller hands on a row and a column from 0 up to version.size: rows, drawn, masked and penalty loop over 0..<size, and penalty adds 1 only below size - 1.",
-    "writer": 9986
-  },
-  {
-    "place": "Sources/ISO 18004/ISO.18004.Symbol.Grid.swift set index",
-    "digest": "031c90bd31e68166-60b6607445e662b2",
-    "claim": "safe",
-    "reason": "modules holds version.size * version.size values from init(_:) on. Every caller hands on a row and a column from 0 up to version.size: drawn loops over 0..<size, with right between 1 and size - 1, and masked writes the format modules at rows and columns 0 to 8 and size - 8 to size - 1, where size is at least 21.",
-    "writer": 9986
-  },
-  {
-    "place": "Sources/ISO 18004/ISO.18004.Version+Capacity.swift entry index",
-    "digest": "4d3ccbd1ccb118ab-acbc892457b207e2",
-    "claim": "safe",
-    "reason": "place is 0 to 39, for the only initializer of Version takes a number in 1...40 and stores one less, and each table handed on, correction and blocks of Correction.Level, holds 40 values in every case.",
-    "writer": 9986
-  },
-  {
     "place": "Sources/ISO 18004/ISO.18004.Version+Capacity.swift capacity conversion",
     "digest": "3b4dd45bb95ce016-298baa76c044d712",
     "claim": "safe",
