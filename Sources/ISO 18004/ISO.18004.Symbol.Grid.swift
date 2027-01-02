@@ -11,7 +11,7 @@ extension ISO.`18004`.Symbol {
 }
 
 extension ISO.`18004`.Symbol.Grid {
-    var dark: Int { modules.lazy.filter(\.self).count }
+    var dark: Int { modules.lazy.filter({ $0 }).count }
 
     var rows: [[Bool]] {
         (0..<version.size).map { row in (0..<version.size).map { column in isDark(row: row, column: column) } }

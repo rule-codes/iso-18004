@@ -90,6 +90,6 @@ extension ISO.`18004`.Symbol {
                 }
             }
         }
-        return terms.reversed().map(\.rest)
+        return terms.reversed().map({ $0.rest })
     }
 }
